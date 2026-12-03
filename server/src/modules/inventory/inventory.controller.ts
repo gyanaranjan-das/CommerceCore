@@ -73,3 +73,12 @@ export async function outOfStock(_req: Request, res: Response, next: NextFunctio
     next(err);
   }
 }
+
+export async function transfer(req: Request, res: Response, next: NextFunction) {
+  try {
+    const result = await inventoryService.transferStock(req.body, req.user!.id);
+    return sendSuccess(res, result, 'Stock transferred between warehouses');
+  } catch (err) {
+    next(err);
+  }
+}

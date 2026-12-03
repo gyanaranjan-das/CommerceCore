@@ -509,3 +509,107 @@ export async function deductReservedStockInTx(
 
   return evaluateStockAlerts(tx, inv.id);
 }
+
+export async function transferStock(
+  input: { sourceInventoryId: string; destinationWarehouseId: string; quantity: number; reason: string },
+  userId: string
+) {
+  const result = await prisma.$transaction(async (tx) => {
+    const source = await tx.inventory.findUnique({ where: { id: input.sourceInventoryId } });
+    if (!source) throw new AppError('Source inventory record not found', 404);
+    if (source.warehouseId === input.destinationWarehouseId) {
+      throw new AppError('Source and destination warehouses must be different', 400);
+    }
+
+    const destWarehouse = await tx.warehouse.findFirst({
+      where: { id: input.destinationWarehouseId, isActive: true },
+    });
+    if (!destWarehouse) throw new AppError('Active destination warehouse not found', 404);
+
+    // Atomic conditional deduction from source available stock
+    const affected = await tx.$executeRaw`
+      UPDATE inventories
+      SET quantity_on_hand = quantity_on_hand - ${input.quantity},
+          updated_at = NOW()
+      WHERE id = ${source.id}::uuid
+        AND (quantity_on_hand - quantity_reserved) >= ${input.quantity}
+    `;
+    if (affected === 0) {
+      throw new AppError('Insufficient available stock in source warehouse for transfer', 409);
+    }
+
+    let dest = await tx.inventory.findFirst({
+      where: source.variantId
+        ? { variantId: source.variantId, warehouseId: destWarehouse.id }
+        : { productId: source.productId!, warehouseId: destWarehouse.id },
+    });
+
+    const destPrev = dest ? dest.quantityOnHand : 0;
+    if (!dest) {
+      dest = await tx.inventory.create({
+        data: {
+          productId: source.productId,
+          variantId: source.variantId,
+          warehouseId: destWarehouse.id,
+          quantityOnHand: input.quantity,
+          quantityReserved: 0,
+          reorderLevel: source.reorderLevel,
+        },
+      });
+    } else {
+      dest = await tx.inventory.update({
+        where: { id: dest.id },
+        data: { quantityOnHand: { increment: input.quantity } },
+      });
+    }
+
+    await tx.inventoryTransaction.createMany({
+      data: [
+        {
+          inventoryId: source.id,
+          type: TransactionType.TRANSFER_OUT,
+          quantity: input.quantity,
+          previousQuantity: source.quantityOnHand,
+          newQuantity: source.quantityOnHand - input.quantity,
+          reason: input.reason,
+          referenceType: 'TRANSFER',
+          referenceId: dest.id,
+          performedBy: userId,
+        },
+        {
+          inventoryId: dest.id,
+          type: TransactionType.TRANSFER_IN,
+          quantity: input.quantity,
+          previousQuantity: destPrev,
+          newQuantity: destPrev + input.quantity,
+          reason: input.reason,
+          referenceType: 'TRANSFER',
+          referenceId: source.id,
+          performedBy: userId,
+        },
+      ],
+    });
+
+    await recordAuditLog({
+      userId,
+      action: 'INVENTORY_TRANSFERRED',
+      module: 'inventory',
+      entityType: 'Inventory',
+      entityId: source.id,
+      newValues: {
+        sourceInventoryId: source.id,
+        destinationInventoryId: dest.id,
+        quantity: input.quantity,
+        reason: input.reason,
+      },
+    }, tx);
+
+    await evaluateStockAlerts(tx, source.id);
+    await evaluateStockAlerts(tx, dest.id);
+
+    return { sourceInventoryId: source.id, destinationInventoryId: dest.id, quantity: input.quantity };
+  });
+
+  getIO()?.emit(SOCKET_EVENTS.INVENTORY_UPDATED, result);
+  return result;
+}

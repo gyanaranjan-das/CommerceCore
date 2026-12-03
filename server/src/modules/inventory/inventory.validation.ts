@@ -16,3 +16,10 @@ export const adjustmentSchema = z.object({
   reason: z.string().trim().min(3, 'Adjustment reason is required').max(500),
   reorderLevel: z.coerce.number().int().nonnegative().optional(),
 });
+
+export const transferSchema = z.object({
+  sourceInventoryId: z.string().uuid(),
+  destinationWarehouseId: z.string().uuid(),
+  quantity: z.coerce.number().int().positive(),
+  reason: z.string().trim().min(2).max(500).default('Warehouse stock transfer'),
+});

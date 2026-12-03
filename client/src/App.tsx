@@ -7,6 +7,9 @@ import { AppShell } from './app/layouts/AppShell';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from './features/auth/ResetPasswordPage';
+import { VerifyEmailPage } from './features/auth/VerifyEmailPage';
+import { NotFoundPage } from './components/shared/NotFoundPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { ProductsPage } from './features/products/ProductsPage';
 import { CategoriesPage } from './features/categories/CategoriesPage';
@@ -41,6 +44,8 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
 
           <Route
             path="/"
@@ -63,6 +68,7 @@ export function App() {
             <Route path="activity-logs" element={<ActivityLogsPage />} />
             <Route path="team" element={<TeamPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
