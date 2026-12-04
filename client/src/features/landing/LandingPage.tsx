@@ -152,16 +152,16 @@ export const LandingPage: React.FC = () => {
               <>
                 <Link
                   to="/login"
-                  className="text-sm font-medium text-[#64748B] hover:text-[#0F172A] px-3 py-2"
+                  className="hidden sm:inline-flex text-sm font-medium text-[#64748B] hover:text-[#0F172A] px-3 py-2"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-medium transition-colors"
+                  className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-medium transition-colors whitespace-nowrap"
                 >
                   Launch Workspace
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </Link>
               </>
             )}
@@ -187,6 +187,7 @@ export const LandingPage: React.FC = () => {
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
+                  id="hero-primary-cta"
                   to={accessToken ? '/dashboard' : '/login'}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-medium transition-colors"
                 >
@@ -317,27 +318,27 @@ export const LandingPage: React.FC = () => {
                   <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b border-[#E2E8F0] text-left text-[#64748B]">
-                        <th className="pb-2 font-medium">Tx ID</th>
-                        <th className="pb-2 font-medium">Type</th>
-                        <th className="pb-2 font-medium">Delta</th>
-                        <th className="pb-2 font-medium">Detail</th>
-                        <th className="pb-2 font-medium text-right">Time</th>
+                        <th className="pb-2 pr-3 font-medium whitespace-nowrap">Tx ID</th>
+                        <th className="pb-2 pr-3 font-medium whitespace-nowrap">Type</th>
+                        <th className="pb-2 pr-3 font-medium whitespace-nowrap">Delta</th>
+                        <th className="pb-2 pr-3 font-medium whitespace-nowrap">Detail</th>
+                        <th className="pb-2 font-medium text-right whitespace-nowrap">Time</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E2E8F0]">
                       {ledger.map((row) => (
                         <tr key={row.id + row.timestamp}>
-                          <td className="py-2 font-mono text-[#64748B]">{row.id}</td>
-                          <td className="py-2">
+                          <td className="py-2 pr-3 font-mono text-[#64748B] whitespace-nowrap">{row.id}</td>
+                          <td className="py-2 pr-3 whitespace-nowrap">
                             <span
                               className={`inline-block px-2 py-0.5 rounded border text-[11px] font-medium ${BADGE_STYLE[row.type]}`}
                             >
                               {row.type}
                             </span>
                           </td>
-                          <td className="py-2 font-mono font-medium tabular-nums">{row.delta}</td>
-                          <td className="py-2 text-[#0F172A]">{row.detail}</td>
-                          <td className="py-2 text-right font-mono text-[#94A3B8] tabular-nums">
+                          <td className="py-2 pr-3 font-mono font-medium tabular-nums whitespace-nowrap">{row.delta}</td>
+                          <td className="py-2 pr-3 text-[#0F172A] min-w-[180px]">{row.detail}</td>
+                          <td className="py-2 text-right font-mono text-[#94A3B8] tabular-nums whitespace-nowrap">
                             {row.timestamp}
                           </td>
                         </tr>
@@ -408,7 +409,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
+            <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-left text-xs font-semibold text-[#64748B]">
                   <tr>
