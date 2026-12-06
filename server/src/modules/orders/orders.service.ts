@@ -228,7 +228,7 @@ export async function createOrder(input: any, userId: string) {
     }, tx);
 
     return { order: createdOrder, alerts: triggeredAlerts };
-  });
+  }, { maxWait: 10000, timeout: 20000 });
 
   // Post-commit real-time & notification dispatch
   getIO()?.emit(SOCKET_EVENTS.ORDER_CREATED, { id: order.id, orderNumber: order.orderNumber });
@@ -317,7 +317,7 @@ export async function updateOrderStatus(id: string, input: { status: OrderStatus
     }, tx);
 
     return updated;
-  });
+  }, { maxWait: 10000, timeout: 20000 });
 
   getIO()?.emit(SOCKET_EVENTS.ORDER_UPDATED, { id: order.id, status: order.status });
   return order;
@@ -379,7 +379,7 @@ export async function cancelOrder(id: string, reason: string, userId: string) {
     }, tx);
 
     return order;
-  });
+  }, { maxWait: 10000, timeout: 20000 });
 
   getIO()?.emit(SOCKET_EVENTS.ORDER_UPDATED, { id: cancelled.id, status: OrderStatus.CANCELLED });
   getIO()?.emit(SOCKET_EVENTS.INVENTORY_UPDATED, { orderId: cancelled.id });

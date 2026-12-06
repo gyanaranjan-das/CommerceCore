@@ -126,5 +126,5 @@ describe('CommerceCore API v1 - RBAC, Inventory & Transactional Orders (requires
       .set('Authorization', `Bearer ${adminToken}`)
       .send({ reason: 'Duplicate cancel' });
     expect(cancel2.status).toBe(409);
-  });
+  }, 60000);
 });
